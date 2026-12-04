@@ -15,11 +15,16 @@ const service = http.createServer(async (req, res) => {
   if (!res.destroyed) res.writeHead(200, { 'content-type': 'application/json' }).end('{"authorized":true}');
 });
 
+let starting;
 function start() {
-  return new Promise((resolve, reject) => {
+  starting ??= new Promise((resolve, reject) => {
     service.once('error', reject);
-    service.listen(0, '127.0.0.1', resolve);
+    service.listen(0, '127.0.0.1', () => {
+      if (process.env.VERCEL === '1') service.unref();
+      resolve();
+    });
   });
+  return starting;
 }
 
 function requestAuthorization(slow) {
@@ -50,6 +55,7 @@ function authorize(profile, orderContext) {
     ...orderContext, 'server.address': dependency, 'dependency.name': dependency, 'dependency.timeout_ms': timeoutMs,
   };
   return span('payment.authorize', attributes, async operation => {
+    await start();
     const maxAttempts = profile.retry ? 3 : 1;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const attemptAttributes = { ...attributes, 'retry.attempt': attempt };

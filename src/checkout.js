@@ -37,7 +37,7 @@ function checkout(req) {
     operation.setAttribute('dependency.call_count', attempts);
     req.dependencyAttempts = attempts;
     return span('checkout.complete', attributes, async () => {
-      const order = await database.createOrder(items, attributes['http.route']);
+      const order = await database.createOrder(items, attributes['http.route'], req.orderOwner);
       log('INFO', 'checkout.completed', {
         ...attributes, 'http.response.status_code': 201, 'dependency.call_count': attempts, outcome: 'success',
       });

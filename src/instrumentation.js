@@ -1,3 +1,5 @@
+process.env.OTEL_SEMCONV_STABILITY_OPT_IN ||= 'http';
+
 const { NodeSDK } = require('@opentelemetry/sdk-node');
 const { resourceFromAttributes } = require('@opentelemetry/resources');
 const { BatchSpanProcessor, AlwaysOnSampler } = require('@opentelemetry/sdk-trace-base');

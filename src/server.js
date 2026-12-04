@@ -1,9 +1,9 @@
+require('./instrumentation');
 const express = require('express');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { context, trace, SpanStatusCode } = require('@opentelemetry/api');
 const database = require('./database');
-const payment = require('./payment');
 const checkout = require('./checkout');
 const faults = require('./faults');
 const traffic = require('./traffic');
@@ -13,9 +13,10 @@ const { log, exceptionDetails, recordError, requestMetrics, span, AppError } = r
 
 const app = express();
 const web = path.join(__dirname, '..', 'public');
-const dev = process.env.NODE_ENV === 'development';
+const adminViews = path.join(__dirname, '..', 'views');
+const hosted = process.env.VERCEL === '1';
+const dev = !hosted && process.env.NODE_ENV === 'development';
 const adminToken = randomUUID();
-let port;
 let lastBrowserReport = 0;
 app.disable('x-powered-by');
 app.enable('case sensitive routing');
@@ -26,8 +27,9 @@ function ok(res, data, statusCode = 200) {
 }
 
 app.use((req, res, next) => {
-  if (req.socket.remoteAddress !== '127.0.0.1' ||
-      !['127.0.0.1:' + port, 'localhost:' + port].includes(req.headers.host?.toLowerCase())) {
+  const port = req.app.locals.port;
+  if (!hosted && (req.socket.remoteAddress !== '127.0.0.1' ||
+      !['127.0.0.1:' + port, 'localhost:' + port].includes(req.headers.host?.toLowerCase()))) {
     return next(new AppError(403, 'LocalOnly', 'Use the local DemoShop address.'));
   }
   res.set({
@@ -62,16 +64,17 @@ function requireFaults(req, res, next) {
 }
 
 app.get('/', (req, res) => res.sendFile(path.join(web, 'index.html')));
-app.get('/developer', localAdmin, requireFaults, (req, res) => res.sendFile(path.join(web, 'developer.html')));
-app.get('/settings', localAdmin, (req, res) => res.sendFile(path.join(web, 'settings.html')));
-for (const asset of ['styles.css', 'app.js', 'admin.js', 'developer.js', 'settings.js']) {
-  app.get('/' + asset, (req, res) => res.sendFile(path.join(web, asset)));
+app.get('/developer', localAdmin, requireFaults, (req, res) => res.sendFile(path.join(adminViews, 'developer.html')));
+app.get('/settings', localAdmin, (req, res) => res.sendFile(path.join(adminViews, 'settings.html')));
+for (const asset of ['admin.js', 'developer.js', 'settings.js']) {
+  app.get('/' + asset, localAdmin, (req, res) => res.sendFile(path.join(adminViews, asset)));
 }
+app.use(express.static(web, { index: false, redirect: false }));
 
 app.use(requestMetrics);
 app.use(express.json({ limit: '16kb' }));
 app.use((req, res, next) => {
-  req.faultProfile = traffic.profile(req, faults.flags);
+  req.faultProfile = hosted ? {} : traffic.profile(req, faults.flags);
   next();
 });
 
@@ -83,9 +86,14 @@ function idFrom(value) {
   return id;
 }
 
-app.get('/health', (req, res) => {
-  database.ping();
-  ok(res, { status: 'ok', database: 'ok', faultsActive: Object.values(faults.flags).some(Boolean) });
+app.get('/health', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  await database.ping();
+  ok(res, {
+    status: 'ok', database: 'ok', checkoutAvailable: database.checkoutAvailable,
+    settingsAvailable: dev, faultsAvailable: dev && faults.available,
+    faultsActive: dev && Object.values(faults.flags).some(Boolean),
+  });
 });
 
 app.get('/api/products{/:id}', async (req, res) => {
@@ -100,11 +108,32 @@ app.get('/api/products{/:id}', async (req, res) => {
   ok(res, products);
 });
 
-app.post('/api/checkout', async (req, res) => ok(res, await checkout(req), 201));
+const orderCookie = 'demoshop_order_scope';
+function orderOwner(req) {
+  if (!hosted) return undefined;
+  return req.headers.cookie?.match(/(?:^|;\s*)demoshop_order_scope=([0-9a-f-]{36})(?:;|$)/)?.[1];
+}
+
+app.post('/api/checkout', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!database.checkoutAvailable) {
+    throw new AppError(503, 'CheckoutUnavailable', 'Checkout is unavailable until the store database is connected.');
+  }
+  const owner = orderOwner(req);
+  req.orderOwner = hosted ? owner || randomUUID() : undefined;
+  const order = await checkout(req);
+  if (hosted && !owner) {
+    res.cookie(orderCookie, req.orderOwner, {
+      httpOnly: true, sameSite: 'lax', secure: true, maxAge: 180 * 24 * 60 * 60 * 1000,
+    });
+  }
+  ok(res, order, 201);
+});
 
 app.get('/api/orders{/:id}', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   const id = req.params.id === undefined ? undefined : idFrom(req.params.id);
-  const result = await database.orders(id, req.telemetryRoute);
+  const result = await database.orders(id, req.telemetryRoute, orderOwner(req));
   if (!result) throw new AppError(404, 'OrderNotFound', 'Order not found.');
   ok(res, result);
 });
@@ -230,25 +259,4 @@ app.use((error, req, res, next) => {
   });
 });
 
-async function start() {
-  await payment.start();
-  const requested = Number(process.env.PORT || 3001);
-  if (!Number.isInteger(requested) || requested < 0 || requested > 65535) throw new Error('Invalid PORT.');
-  function listen(target) {
-    return new Promise((resolve, reject) => {
-      const listening = app.listen(target, '127.0.0.1', error => error ? reject(error) : resolve(listening));
-    });
-  }
-  let server;
-  try {
-    server = await listen(requested);
-  } catch (error) {
-    if (requested !== 3001 || error.code !== 'EADDRINUSE') throw error;
-    server = await listen(0);
-  }
-  port = server.address().port;
-  traffic.configure(port);
-  return server;
-}
-
-module.exports = { start, stop: () => { traffic.stop(); payment.stop(); }, closeDatabase: database.close };
+module.exports = app;

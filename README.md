@@ -4,7 +4,7 @@ DemoShop is a local ecommerce application for testing PROHORI.AI. It uses Expres
 
 ## Start
 
-Use Node.js 24 or newer in the DemoShop workspace.
+Use Node.js 24 in the DemoShop workspace.
 
 ~~~powershell
 npm install
@@ -19,6 +19,14 @@ npm start
 If port 3001 is busy, use the loopback URL printed at startup. Set PORT in .env to choose a port. An unconfigured instance serves the store with export disabled. The cart is saved in the browser, and checked-out orders and inventory are persisted in data/demoshop.db. Prices and stock are validated on the server, with inventory and orders written in one transaction.
 
 A local browser session authorizes development controls. Run with NODE_ENV=production to disable both administrative pages and APIs, or set DEMO_FAULTS_ENABLED=false to disable the fault lab while retaining development integration settings. DemoShop binds to 127.0.0.1. Keep the fault lab on the local machine.
+
+## Deploy on Vercel
+
+Import [the GitHub repository](https://github.com/jubayer032003/Test-website) into Vercel. Use the repository root and the Express preset with Node.js 24. Set **Production Branch** to **codex/demoshop**. After the connection is established, Vercel builds and deploys new pushes to that branch automatically.
+
+The first deployment can serve the catalog and cart without a hosted database. To enable persistent checkout and inventory, create a Turso libSQL database and set **TURSO_DATABASE_URL** and **TURSO_AUTH_TOKEN** in the Vercel project environment, then redeploy. The app creates and seeds the schema on first use and limits order history to the browser that placed the order. Use separate databases if preview and production should have independent inventory.
+
+The Developer Lab and Integration Settings use the loopback development server. Configure optional hosted OTLP export through the Vercel environment variables in .env.example. Add credentials in the project environment, then redeploy to apply them.
 
 ## Connect to PROHORI.AI
 

@@ -27,17 +27,22 @@ function signalUrl(endpoint, signal) {
 
 function readConfiguration() {
   try {
-    return JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+    if (env.VERCEL !== '1') return JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+    return environmentConfiguration();
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    return {
-      enabled: env.PROHORI_ENABLED === 'true',
-      endpoint: env.PROHORI_OTLP_ENDPOINT || env.OTEL_EXPORTER_OTLP_ENDPOINT || '',
-      apiKey: env.PROHORI_API_KEY || '',
-      serviceName: env.OTEL_SERVICE_NAME || env.SERVICE_NAME || 'demoshop-web',
-      environment: env.APP_ENVIRONMENT || env.NODE_ENV || 'development',
-    };
+    return environmentConfiguration();
   }
+}
+
+function environmentConfiguration() {
+  return {
+    enabled: env.PROHORI_ENABLED === 'true',
+    endpoint: env.PROHORI_OTLP_ENDPOINT || env.OTEL_EXPORTER_OTLP_ENDPOINT || '',
+    apiKey: env.PROHORI_API_KEY || '',
+    serviceName: env.OTEL_SERVICE_NAME || env.SERVICE_NAME || 'demoshop-web',
+    environment: env.APP_ENVIRONMENT || env.NODE_ENV || 'development',
+  };
 }
 
 function exporterOptions(config) {

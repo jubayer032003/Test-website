@@ -1,41 +1,113 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DemoShop</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shop DemoShop’s everyday essentials for your desk and days out.">
+  <meta name="theme-color" content="#f7f7f1">
+  <title>DemoShop | Everyday essentials</title>
+  <link rel="icon" href="/images/demoshop-icon.png" type="image/png">
 <link rel="stylesheet" href="/styles.css">
-<script defer src="/app.js"></script>
+  <script defer src="/app.js"></script>
 </head>
-<body>
-<header class="nav"><div class="wrap"><a class="brand" href="/">DemoShop<span>.</span></a><nav aria-label="Main navigation"><a href="/">Shop</a><a href="/#cart">Cart</a><a href="/#orders">Orders</a><a href="/developer">Developer Lab</a><a href="/settings">Integration Settings</a></nav></div></header>
+<body class="storefront">
+<a class="skip-link" href="#collection">Skip to products</a>
+<header class="nav">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="DemoShop home"><span class="brand-mark" aria-hidden="true"></span>DemoShop<span class="brand-period" aria-hidden="true">.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#collection">Shop</a>
+      <a href="#orders">Orders</a>
+    </nav>
+    <button id="open-cart" class="cart-button secondary" type="button" aria-haspopup="dialog">
+      <span class="bag-icon" aria-hidden="true"></span>Cart <span id="cart-count" class="cart-count">0</span>
+    </button>
+  </div>
+</header>
 <main class="wrap">
-<section class="intro">
-  <p class="eyebrow">DEMO STOREFRONT</p>
-  <h1>Everyday essentials</h1>
-  <p>A small shop with a simulated checkout.</p>
-</section>
-<p id="fault-notice" class="notice" hidden></p>
-<div class="shop-layout">
-  <section aria-labelledby="products-heading">
-    <h2 id="products-heading">Products</h2>
-    <p id="catalog-status" class="status" role="status">Loading products…</p>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">Everyday<br>essentials.</h1>
+      <p>Useful goods for your desk, your bag, and wherever the day takes you.</p>
+      <a class="button hero-action" href="#collection">Shop the collection</a>
+    </div>
+    <div class="hero-media" aria-hidden="true"></div>
+  </section>
+
+  <p id="fault-notice" class="notice" role="status" hidden></p>
+  <p id="preview-notice" class="notice" role="status" hidden>Browse the collection and build a cart. Checkout is available once the store database is connected.</p>
+
+  <section id="collection" class="collection" aria-labelledby="products-heading">
+    <div class="section-heading">
+      <h2 id="products-heading">Shop the collection</h2>
+      <p id="product-count" class="support" aria-live="polite"></p>
+    </div>
+    <div class="catalog-toolbar">
+      <div id="categories" class="category-filters" role="group" aria-label="Filter by category">
+        <button type="button" data-category="all" aria-pressed="true">All goods</button>
+        <button type="button" data-category="drinkware" aria-pressed="false">Drinkware</button>
+        <button type="button" data-category="carry" aria-pressed="false">Carry</button>
+        <button type="button" data-category="desk" aria-pressed="false">Desk</button>
+      </div>
+      <div class="catalog-options">
+        <label class="search"><span class="search-icon" aria-hidden="true"></span><span class="sr-only">Search products</span>
+          <input id="search" type="search" placeholder="Search products" autocomplete="off">
+        </label>
+        <label class="sort"><span class="sr-only">Sort products</span>
+          <select id="sort">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="catalog-feedback" class="empty-state">
+      <p id="catalog-status" class="status" role="status">Loading products…</p>
+      <button id="reset-filters" type="button" class="secondary" hidden>Clear filters</button>
+      <button id="retry-products" type="button" class="secondary" hidden>Retry loading products</button>
+    </div>
     <div id="products" class="product-grid"></div>
   </section>
-  <section id="cart" class="panel cart" aria-labelledby="cart-heading">
-    <h2 id="cart-heading">Cart</h2>
-    <div id="cart-items"></div>
-    <p class="total">Total <strong id="cart-total">$0.00</strong></p>
-    <div class="actions"><button id="checkout" type="button">Checkout</button><button id="clear" type="button" class="secondary">Clear cart</button></div>
-    <p id="cart-status" class="status" role="status"></p>
+
+  <section id="orders" class="panel orders" aria-labelledby="orders-heading">
+    <div class="section-heading">
+      <h2 id="orders-heading">Order history</h2>
+      <button id="refresh-orders" class="secondary" type="button">Refresh</button>
+    </div>
+    <p id="order-status" class="status" role="status">Loading orders…</p>
+    <ul id="order-list" class="order-list"></ul>
+    <div id="order-detail" class="detail" tabindex="-1" hidden></div>
   </section>
-</div>
-<section id="orders" class="panel orders" aria-labelledby="orders-heading">
-  <div class="section-heading"><h2 id="orders-heading">Recent orders</h2><button id="refresh-orders" class="secondary" type="button">Refresh orders</button></div>
-  <p id="order-status" class="status" role="status">Loading orders…</p>
-  <ul id="order-list" class="order-list"></ul>
-  <div id="order-detail" class="detail" hidden></div>
-</section>
 </main>
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand" href="/">DemoShop<span class="brand-period" aria-hidden="true">.</span></a>
+    <p>Demo storefront with simulated checkout.</p>
+    <nav id="local-tools" aria-label="Local development tools" hidden>
+      <a id="developer-link" href="/developer" hidden>Developer Lab</a>
+      <a href="/settings">Integration Settings</a>
+    </nav>
+  </div>
+</footer>
+
+<dialog id="cart" class="cart-drawer" aria-labelledby="cart-heading">
+  <div class="drawer-heading">
+    <h2 id="cart-heading">Your cart</h2>
+    <button id="close-cart" class="icon-button secondary" type="button" aria-label="Close cart">×</button>
+  </div>
+  <div id="cart-items" class="cart-items"></div>
+  <div class="drawer-summary">
+    <p class="total">Subtotal <strong id="cart-total">$0.00</strong></p>
+    <p class="support">Simulated checkout. No payment details required.</p>
+    <div class="cart-actions">
+      <button id="checkout" type="button" disabled>Place demo order</button>
+      <button id="clear" type="button" class="secondary" disabled>Clear cart</button>
+    </div>
+    <p id="cart-status" class="status" role="status"></p>
+    <button id="view-order" class="secondary" type="button" hidden>View order</button>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
