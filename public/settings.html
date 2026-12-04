@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integration Settings | DemoShop</title>
+<link rel="stylesheet" href="/styles.css">
+<script defer src="/admin.js"></script>
+<script defer src="/settings.js"></script>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="brand" href="/">DemoShop<span>.</span></a><nav aria-label="Main navigation"><a href="/">Shop</a><a href="/#cart">Cart</a><a href="/#orders">Orders</a><a href="/developer">Developer Lab</a><a href="/settings">Integration Settings</a></nav></div></header>
+<main class="wrap">
+<section class="intro">
+  <p class="eyebrow">INTEGRATION SETTINGS</p>
+  <h1>Connect to PROHORI.AI</h1>
+  <p id="connection-state" role="status">Loading configuration…</p>
+</section>
+<div class="control-layout">
+  <section class="panel">
+    <form id="settings">
+      <label>Telemetry endpoint<input id="endpoint" type="url" maxlength="2048" placeholder="https://…" spellcheck="false"></label>
+      <label>API key<input id="api-key" type="password" maxlength="2048" autocomplete="new-password" spellcheck="false"></label>
+      <label>Application service name<input id="service-name" required maxlength="80"></label>
+      <label>Environment<input id="environment" required maxlength="80"></label>
+      <label class="checkbox"><input id="enabled" type="checkbox"> Enable integration</label>
+      <div class="actions">
+        <button type="submit">Save Configuration</button>
+        <button id="disconnect" class="secondary" type="button">Disconnect</button>
+      </div>
+    </form>
+    <p id="configuration-message" class="status" role="status"></p>
+  </section>
+  <section class="panel">
+    <h2>Export status</h2>
+    <ul id="signal-status" class="order-list"></ul>
+    <p class="support">Export acceptance is the receiver’s response. Verify stored signals in PROHORI.AI.</p>
+    <div class="actions">
+      <button id="test" type="button">Test Connection</button>
+      <button id="generate" class="secondary" type="button">Generate Test Telemetry</button>
+    </div>
+    <p id="test-status" class="status" role="status"></p>
+  </section>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DemoShop</title>
+<link rel="stylesheet" href="/styles.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="brand" href="/">DemoShop<span>.</span></a><nav aria-label="Main navigation"><a href="/">Shop</a><a href="/#cart">Cart</a><a href="/#orders">Orders</a><a href="/developer">Developer Lab</a><a href="/settings">Integration Settings</a></nav></div></header>
+<main class="wrap">
+<section class="intro">
+  <p class="eyebrow">DEMO STOREFRONT</p>
+  <h1>Everyday essentials</h1>
+  <p>A small shop with a simulated checkout.</p>
+</section>
+<p id="fault-notice" class="notice" hidden></p>
+<div class="shop-layout">
+  <section aria-labelledby="products-heading">
+    <h2 id="products-heading">Products</h2>
+    <p id="catalog-status" class="status" role="status">Loading products…</p>
+    <div id="products" class="product-grid"></div>
+  </section>
+  <section id="cart" class="panel cart" aria-labelledby="cart-heading">
+    <h2 id="cart-heading">Cart</h2>
+    <div id="cart-items"></div>
+    <p class="total">Total <strong id="cart-total">$0.00</strong></p>
+    <div class="actions"><button id="checkout" type="button">Checkout</button><button id="clear" type="button" class="secondary">Clear cart</button></div>
+    <p id="cart-status" class="status" role="status"></p>
+  </section>
+</div>
+<section id="orders" class="panel orders" aria-labelledby="orders-heading">
+  <div class="section-heading"><h2 id="orders-heading">Recent orders</h2><button id="refresh-orders" class="secondary" type="button">Refresh orders</button></div>
+  <p id="order-status" class="status" role="status">Loading orders…</p>
+  <ul id="order-list" class="order-list"></ul>
+  <div id="order-detail" class="detail" hidden></div>
+</section>
+</main>
+</body>
+</html>

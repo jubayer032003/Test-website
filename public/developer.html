@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development Fault Laboratory | DemoShop</title>
+<link rel="stylesheet" href="/styles.css">
+<script defer src="/admin.js"></script>
+<script defer src="/developer.js"></script>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="brand" href="/">DemoShop<span>.</span></a><nav aria-label="Main navigation"><a href="/">Shop</a><a href="/#cart">Cart</a><a href="/#orders">Orders</a><a href="/developer">Developer Lab</a><a href="/settings">Integration Settings</a></nav></div></header>
+<main class="wrap">
+<section class="intro">
+  <p class="eyebrow">LOCAL DEVELOPMENT</p>
+  <h1>Development Fault Laboratory</h1>
+  <p id="lab-health" role="status">Loading fault state…</p>
+</section>
+<div class="control-layout">
+  <section class="panel">
+    <h2>Application faults</h2>
+    <div id="faults" class="switches">
+      <label><input type="checkbox" name="checkoutException"> Checkout application exception</label>
+      <label><input type="checkbox" name="databaseLatency"> Injected database-path latency (1.8 seconds)</label>
+      <label><input type="checkbox" name="databaseFailure"> SQLite query failure</label>
+      <label><input type="checkbox" name="paymentTimeout"> Simulated payment timeout (450 ms client deadline)</label>
+      <label><input type="checkbox" name="intermittent"> Intermittent checkout HTTP 500 (every <span id="frequency">3</span>rd request)</label>
+      <label><input type="checkbox" name="retry"> Retry failed payment calls (up to 3 attempts)</label>
+    </div>
+    <button id="browser-error" class="secondary" type="button">Trigger browser JavaScript exception</button>
+  </section>
+  <section class="panel">
+    <h2>Local traffic generator</h2>
+    <div class="form-row">
+      <label>Requests per second<input id="rate" type="number" value="5" min="1" max="20" required></label>
+      <label>Duration (seconds)<input id="seconds" type="number" value="15" min="1" max="30" required></label>
+    </div>
+    <div class="actions" id="traffic-actions">
+      <button type="button" data-mode="healthy">Start Healthy Traffic</button>
+      <button type="button" data-mode="failure">Start Checkout Failure Traffic</button>
+      <button type="button" data-mode="mixed">Start Mixed Traffic</button>
+      <button type="button" data-mode="latency">Start Latency Traffic</button>
+      <button type="button" id="stop" class="secondary">Stop Traffic</button>
+    </div>
+    <dl id="traffic-state" class="stats"></dl>
+  </section>
+</div>
+<section class="panel recovery">
+  <h2>Recovery</h2>
+  <div class="actions">
+    <button id="restore" type="button">Restore Healthy Operation</button>
+    <button id="recovery" class="secondary" type="button">Generate Recovery Traffic</button>
+  </div>
+  <p id="lab-status" class="status" role="status"></p>
+</section>
+</main>
+</body>
+</html>
